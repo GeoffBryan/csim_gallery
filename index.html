@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Magnetised Protostellar Outflow Simulations</title>
+  <style>
+    :root {
+      --bg: #0b1018;
+      --panel: #111824;
+      --ink: #dce6f5;
+      --muted: #a9b5c7;
+      --line: #526176;
+      --gold: #b8a777;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #172131 0, var(--bg) 42%, #070b11 100%);
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    header {
+      text-align: center;
+      padding: 2.2rem 1rem 1.2rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 4.2rem);
+      line-height: 1.03;
+      letter-spacing: 0.01em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin-top: 0.9rem;
+      font-size: clamp(1.1rem, 2.2vw, 1.7rem);
+    }
+
+    .note {
+      max-width: 900px;
+      margin: 0.7rem auto 0;
+      padding: 0 1.2rem;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.45;
+      text-align: center;
+    }
+
+    .grid-wrap {
+      max-width: 1180px;
+      margin: 1.6rem auto 3rem;
+      padding: 0 1.2rem;
+    }
+
+    .axis-labels {
+      display: grid;
+      grid-template-columns: 0.38fr repeat(3, 1fr);
+      gap: 1rem;
+      align-items: end;
+      color: var(--muted);
+      margin-bottom: 0.7rem;
+      text-align: center;
+      font-size: 1rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 0.38fr repeat(3, 1fr);
+      gap: 1rem;
+      align-items: stretch;
+    }
+
+    .row-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 180px;
+      color: var(--muted);
+      border-right: 1px solid rgba(184, 167, 119, 0.45);
+      padding-right: 0.8rem;
+      text-align: center;
+      font-size: 1rem;
+    }
+
+    .tile {
+      display: block;
+      border: 1px solid rgba(82, 97, 118, 0.9);
+      border-radius: 14px;
+      padding: 0;
+      overflow: hidden;
+      background: var(--panel);
+      color: var(--ink);
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .tile:hover, .tile:focus {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 28px rgba(0,0,0,0.5);
+      border-color: var(--gold);
+      outline: none;
+    }
+
+    .tile img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .tile-caption {
+      display: block;
+      padding: 0.72rem 0.85rem;
+      color: var(--muted);
+      font-size: 0.96rem;
+      line-height: 1.25;
+      text-align: center;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(0, 0, 0, 0.9);
+      padding: 2rem;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      width: min(94vw, 1100px);
+      text-align: center;
+    }
+
+    .video-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border: 1px solid rgba(184, 167, 119, 0.6);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.65);
+    }
+
+    iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .modal-title {
+      margin: 0 0 0.8rem;
+      color: var(--ink);
+      font-size: 1.45rem;
+    }
+
+    .close {
+      margin-top: 1rem;
+      padding: 0.62rem 1.1rem;
+      border: 1px solid var(--muted);
+      background: var(--panel);
+      color: var(--ink);
+      border-radius: 9px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 1rem;
+    }
+
+    .close:hover {
+      background: #1b2534;
+    }
+
+    footer {
+      color: var(--muted);
+      text-align: center;
+      padding: 0 1rem 2rem;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 800px) {
+      .axis-labels, .grid {
+        grid-template-columns: 1fr;
+      }
+      .axis-labels {
+        display: none;
+      }
+      .row-label {
+        min-height: auto;
+        border-right: 0;
+        border-bottom: 1px solid rgba(184, 167, 119, 0.45);
+        padding: 1rem 0 0.3rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Magnetised Protostellar<br>Outflow Simulations</h1>
+    <div class="subtitle">3 × 3 parameter grid</div>
+    <p class="note">Click a simulation card to play its animation. Rows vary mass-to-flux ratio; columns vary initial rotation rate.</p>
+  </header>
+
+  <main class="grid-wrap" aria-label="CSIM simulation video gallery">
+    <div class="axis-labels">
+      <div></div>
+      <div>ω<sub>rel</sub> = 0.5</div>
+      <div>ω<sub>rel</sub> = 1.0</div>
+      <div>ω<sub>rel</sub> = 2.0</div>
+    </div>
+
+    <div class="grid">
+      <div class="row-label">μ<sub>rel</sub> = 10.0<br>weak field</div>
+      <button class="tile" data-youtube="https://www.youtube.com/embed/iHJO14CHCUw?autoplay=1&amp;rel=0" data-title="csim01">
+        <img src="img/csim01_title_card.png" alt="csim01 title card">
+        <span class="tile-caption"><strong>csim01</strong> — weak-field / slow-rotation corner</span>
+      </button>
+      <button class="tile" data-youtube="https://www.youtube.com/embed/GoP3J3-3GlU?autoplay=1&amp;rel=0" data-title="csim02">
+        <img src="img/csim02_title_card.png" alt="csim02 title card">
+        <span class="tile-caption"><strong>csim02</strong> — weak-field / mid-rotation</span>
+      </button>
+      <button class="tile" data-youtube="https://www.youtube.com/embed/eL-ELnzfWOQ?autoplay=1&amp;rel=0" data-title="csim03">
+        <img src="img/csim03_title_card.png" alt="csim03 title card">
+        <span class="tile-caption"><strong>csim03</strong> — weak-field / fast-rotation corner</span>
+      </button>
+
+      <div class="row-label">μ<sub>rel</sub> = 5.0<br>mid field</div>
+      <button class="tile" data-youtube="https://www.youtube.com/embed/wKQ9KHEb-74?autoplay=1&amp;rel=0" data-title="csim04">
+        <img src="img/csim04_title_card.png" alt="csim04 title card">
+        <span class="tile-caption"><strong>csim04</strong> — mid-field / slow-rotation</span>
+      </button>
+      <button class="tile" data-youtube="https://www.youtube.com/embed/LBrZso-6ado?autoplay=1&amp;rel=0" data-title="csim05">
+        <img src="img/csim05_title_card.png" alt="csim05 title card">
+        <span class="tile-caption"><strong>csim05</strong> — mid-field / mid-rotation</span>
+      </button>
+      <button class="tile" data-youtube="https://www.youtube.com/embed/QIlixjbnyiI?autoplay=1&amp;rel=0" data-title="csim06">
+        <img src="img/csim06_title_card.png" alt="csim06 title card">
+        <span class="tile-caption"><strong>csim06</strong> — mid-field / fast-rotation</span>
+      </button>
+
+      <div class="row-label">μ<sub>rel</sub> = 2.5<br>strong field</div>
+      <button class="tile" data-youtube="https://www.youtube.com/embed/x4Fj8vOrCag?autoplay=1&amp;rel=0" data-title="csim07">
+        <img src="img/csim07_title_card.png" alt="csim07 title card">
+        <span class="tile-caption"><strong>csim07</strong> — strong-field / slow-rotation corner</span>
+      </button>
+      <button class="tile" data-youtube="https://www.youtube.com/embed/P7NSeuFBwr4?autoplay=1&amp;rel=0" data-title="csim08">
+        <img src="img/csim08_title_card.png" alt="csim08 title card">
+        <span class="tile-caption"><strong>csim08</strong> — strong-field / mid-rotation</span>
+      </button>
+      <button class="tile" data-youtube="https://www.youtube.com/embed/HTUtsG-85_0?autoplay=1&amp;rel=0" data-title="csim09">
+        <img src="img/csim09_title_card.png" alt="csim09 title card">
+        <span class="tile-caption"><strong>csim09</strong> — strong-field / fast-rotation corner</span>
+      </button>
+    </div>
+  </main>
+
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-content">
+      <h2 class="modal-title" id="modal-title">Simulation</h2>
+      <div class="video-frame">
+        <iframe
+          id="player"
+          src=""
+          title="CSIM video player"
+          allow="autoplay; encrypted-media; picture-in-picture"
+          allowfullscreen>
+        </iframe>
+      </div>
+      <button class="close" id="close">Back to grid</button>
+    </div>
+  </div>
+
+  <footer>
+    G. R. Bryan · Animated diagnostic maps of ⟨k<sub>ℓ</sub>⟩<sub>φ</sub>
+  </footer>
+
+  <script>
+    const modal = document.getElementById("modal");
+    const player = document.getElementById("player");
+    const closeButton = document.getElementById("close");
+    const modalTitle = document.getElementById("modal-title");
+
+    document.querySelectorAll(".tile").forEach(tile => {
+      tile.addEventListener("click", () => {
+        player.src = tile.dataset.youtube;
+        modalTitle.textContent = tile.dataset.title;
+        modal.classList.add("active");
+      });
+    });
+
+    function closeModal() {
+      player.src = "";
+      modal.classList.remove("active");
+    }
+
+    closeButton.addEventListener("click", closeModal);
+
+    modal.addEventListener("click", event => {
+      if (event.target === modal) {
+        closeModal();
+      }
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        closeModal();
+      }
+    });
+  </script>
+</body>
+</html>
